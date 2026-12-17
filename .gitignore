@@ -1,0 +1,4 @@
+/target
+/crates/lobo-gui/dist
+*.swp
+.DS_Store

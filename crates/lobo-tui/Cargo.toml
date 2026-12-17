@@ -1,0 +1,18 @@
+[package]
+name = "lobo-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "lobo-tui"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+crossterm = { workspace = true }
+lobo-core = { workspace = true }
+rand = { workspace = true }
+ratatui = { workspace = true }

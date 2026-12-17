@@ -1,0 +1,17 @@
+[package]
+name = "lobo-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+getrandom = { version = "0.4.4", features = ["wasm_js"] }
+js-sys = "0.3"
