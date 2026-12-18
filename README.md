@@ -51,3 +51,10 @@ make build      # Build native release binaries
 make build-web  # Build static WebAssembly bundle into crates/lobo-gui/dist/
 make serve-web  # Serve Web UI locally at http://127.0.0.1:8080
 ```
+
+## Credits & License
+
+- **Game Design**: *Lobo* (Postas deck) was designed by James Ernest. This project is an unofficial, independent open-source implementation and is not affiliated with or endorsed by the designer.
+- **Source Code**: Licensed under the [MIT License](LICENSE).
+- **Bundled Fonts**: `crates/lobo-gui/assets/fonts/JetBrainsMonoNL-*.ttf` are distributed under the [SIL Open Font License 1.1](crates/lobo-gui/assets/fonts/OFL.txt).
+
