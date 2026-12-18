@@ -25,12 +25,12 @@ A minimalist, DCSS-inspired ASCII implementation of **Lobo** (designed by James 
 | Key | Action |
 | --- | --- |
 | `F1` | Open **New Game** panel (difficulty, target score, deterministic/random seed) |
-| `F5` / `F6` | Quick save / quick restore (single slot, instant, shared across TUI & GUI) |
+| `F2` / `F3` | Quick save / quick restore (single slot, instant, shared across TUI & GUI) |
 | `q w e r` | Toggle cards in your **HAND** |
 | `1-9`, `0`, `a-m` | Toggle cards in the **WOLF** row |
 | `Enter` / `Space` | Commit valid move, or advance to next round / new match |
 | `Esc` / `Backspace` | Clear card selection / close overlay |
-| `f` | Fold current round |
+| `f` | Stage fold for current round (confirm with `Enter` / `Space`) |
 | `u` | Undo last move (within current round) |
 | `c` | Toggle card tracker / discard counts (off by default) |
 | `l` | Toggle persistent ledger & stats (`$XDG_DATA_HOME/lobo/ledger.json`) |

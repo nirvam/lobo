@@ -49,8 +49,8 @@ pub enum KeyCommand {
     Left,
     Right,
     F1,
-    F5,
-    F6,
+    F2,
+    F3,
     Quit,
 }
 
@@ -166,6 +166,10 @@ pub enum SessionOutcome {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SelectionPreview {
     Empty,
+    Fold {
+        wolf_points: u32,
+        description: String,
+    },
     Valid {
         mv: CaptureMove,
         description: String,
@@ -180,6 +184,7 @@ pub enum SelectionPreview {
 pub struct SelectionState {
     player_selected: Vec<usize>,
     wolf_selected: Vec<usize>,
+    fold_pending: bool,
 }
 
 impl SelectionState {
@@ -187,6 +192,7 @@ impl SelectionState {
         if index >= hand_len {
             return false;
         }
+        self.fold_pending = false;
         toggle_index(&mut self.player_selected, index);
         true
     }
@@ -195,17 +201,29 @@ impl SelectionState {
         if index >= hand_len {
             return false;
         }
+        self.fold_pending = false;
         toggle_index(&mut self.wolf_selected, index);
         true
+    }
+
+    pub fn toggle_fold(&mut self) {
+        self.player_selected.clear();
+        self.wolf_selected.clear();
+        self.fold_pending = !self.fold_pending;
     }
 
     pub fn clear(&mut self) {
         self.player_selected.clear();
         self.wolf_selected.clear();
+        self.fold_pending = false;
     }
 
     pub fn is_empty(&self) -> bool {
-        self.player_selected.is_empty() && self.wolf_selected.is_empty()
+        self.player_selected.is_empty() && self.wolf_selected.is_empty() && !self.fold_pending
+    }
+
+    pub const fn is_fold_selected(&self) -> bool {
+        self.fold_pending
     }
 
     pub fn is_player_selected(&self, index: usize) -> bool {
@@ -225,6 +243,13 @@ impl SelectionState {
     }
 
     pub fn preview(&self, state: &MatchState) -> SelectionPreview {
+        if self.fold_pending {
+            let wolf_points = state.wolf_hand_sum();
+            return SelectionPreview::Fold {
+                wolf_points,
+                description: format!("FOLD :: WOLF +{wolf_points} (end round)"),
+            };
+        }
         if self.is_empty() {
             return SelectionPreview::Empty;
         }
@@ -411,6 +436,16 @@ impl GameSession {
             return;
         }
 
+        if self.selection.is_fold_selected() {
+            self.selection.clear();
+            if let Err(err) = self.state.fold() {
+                self.notice = Some(err.to_string());
+            } else {
+                self.record_if_match_finished();
+            }
+            return;
+        }
+
         match self.state.play_capture(
             self.selection.player_indices(),
             self.selection.wolf_indices(),
@@ -425,17 +460,12 @@ impl GameSession {
         }
     }
 
-    pub fn fold(&mut self) {
+    pub fn toggle_fold(&mut self) {
         if self.state.round_status() != RoundStatus::InProgress {
             return;
         }
-        self.selection.clear();
         self.notice = None;
-        if let Err(err) = self.state.fold() {
-            self.notice = Some(err.to_string());
-        } else {
-            self.record_if_match_finished();
-        }
+        self.selection.toggle_fold();
     }
 
     pub fn undo(&mut self) {
@@ -629,7 +659,7 @@ impl GameSession {
                     form.push_char(ch);
                 }
             }
-            KeyCommand::F5 | KeyCommand::F6 | KeyCommand::Quit => {}
+            KeyCommand::F2 | KeyCommand::F3 | KeyCommand::Quit => {}
         }
     }
 
@@ -654,11 +684,11 @@ impl GameSession {
                 self.toggle_new_game_panel();
                 return SessionOutcome::Continue;
             }
-            KeyCommand::F5 => {
+            KeyCommand::F2 => {
                 self.quick_save();
                 return SessionOutcome::Continue;
             }
-            KeyCommand::F6 => {
+            KeyCommand::F3 => {
                 self.quick_restore();
                 return SessionOutcome::Continue;
             }
@@ -684,7 +714,7 @@ impl GameSession {
             KeyCommand::Char('?') => self.toggle_help(),
             KeyCommand::Char('l') => self.toggle_ledger(),
             KeyCommand::Char('c') => self.toggle_counter(),
-            KeyCommand::Char('f') => self.fold(),
+            KeyCommand::Char('f') => self.toggle_fold(),
             KeyCommand::Char('u') => self.undo(),
             KeyCommand::Char('n') => {
                 if self.state.round_status() != RoundStatus::InProgress {
@@ -705,8 +735,8 @@ impl GameSession {
             | KeyCommand::Left
             | KeyCommand::Right
             | KeyCommand::F1
-            | KeyCommand::F5
-            | KeyCommand::F6
+            | KeyCommand::F2
+            | KeyCommand::F3
             | KeyCommand::Quit => {}
         }
 
@@ -843,31 +873,85 @@ mod tests {
     }
 
     #[test]
-    fn f5_quicksave_and_f6_restore_roundtrip_without_confirmation() {
+    fn f2_quicksave_and_f3_restore_roundtrip_without_confirmation() {
         let mut rng = StdRng::seed_from_u64(10);
         let cfg = GameConfig::new(Difficulty::Normal, 90, 555_555);
         let state = MatchState::new_with_config(cfg);
         let mut session = GameSession::from_state(state, mem_storage());
 
         // Restore before any save shows notice without crashing
-        session.handle_key(KeyCommand::F6, &mut rng);
+        session.handle_key(KeyCommand::F3, &mut rng);
         assert_eq!(session.notice(), Some("no quicksave found"));
 
-        // F5 saves immediately
+        // F2 saves immediately
         let saved_snapshot = session.state().clone();
-        session.handle_key(KeyCommand::F5, &mut rng);
+        session.handle_key(KeyCommand::F2, &mut rng);
         assert!(session.notice().unwrap().contains("quicksaved"));
 
         // Mutate state heavily (fold + advance round)
         if session.state().round_status() == RoundStatus::InProgress {
             session.handle_key(KeyCommand::Char('f'), &mut rng);
+            session.handle_key(KeyCommand::Confirm, &mut rng);
         }
         session.handle_key(KeyCommand::Confirm, &mut rng);
         assert_eq!(session.state().round_number(), 2);
 
-        // F6 restores exact snapshot immediately
-        session.handle_key(KeyCommand::F6, &mut rng);
+        // F3 restores exact snapshot immediately
+        session.handle_key(KeyCommand::F3, &mut rng);
         assert_eq!(session.state(), &saved_snapshot);
         assert!(session.notice().unwrap().contains("restored quicksave"));
+    }
+
+    #[test]
+    fn fold_requires_confirm_and_can_be_cancelled() {
+        let mut rng = StdRng::seed_from_u64(42);
+        let cfg = GameConfig::new(Difficulty::Hard, 100, 77);
+        let deck = Deck::from_piles(Difficulty::Hard, hand(&[3, 1]), vec![], 1);
+        let state = MatchState::from_custom_round(hand(&[6, 4, 2, 9]), hand(&[10, 5]), deck, cfg);
+        let mut session = GameSession::from_state(state, mem_storage());
+
+        // Select a card first, then press 'f' -> clears card selection and stages Fold without ending round
+        session.handle_key(KeyCommand::Char('q'), &mut rng);
+        assert_eq!(session.selection().player_indices(), &[0]);
+
+        session.handle_key(KeyCommand::Char('f'), &mut rng);
+        assert_eq!(session.state().round_status(), RoundStatus::InProgress);
+        assert!(session.selection().is_fold_selected());
+        assert_eq!(session.selection().player_indices(), &[0usize; 0]);
+        assert!(matches!(
+            session.preview(),
+            SelectionPreview::Fold {
+                wolf_points: 15,
+                ..
+            }
+        ));
+
+        // Pressing 'f' again toggles Fold off
+        session.handle_key(KeyCommand::Char('f'), &mut rng);
+        assert!(!session.selection().is_fold_selected());
+        assert_eq!(session.preview(), SelectionPreview::Empty);
+
+        // Selecting a card also clears staged Fold
+        session.handle_key(KeyCommand::Char('f'), &mut rng);
+        session.handle_key(KeyCommand::Char('q'), &mut rng);
+        assert!(!session.selection().is_fold_selected());
+        assert_eq!(session.selection().player_indices(), &[0]);
+
+        // Esc cancels staged Fold
+        session.handle_key(KeyCommand::Char('f'), &mut rng);
+        session.handle_key(KeyCommand::Cancel, &mut rng);
+        assert!(session.selection().is_empty());
+
+        // Confirming with Space executes the fold
+        session.handle_key(KeyCommand::Char('f'), &mut rng);
+        session.handle_key(KeyCommand::Space, &mut rng);
+        assert_eq!(
+            session.state().round_status(),
+            RoundStatus::WolfWon {
+                points: 15,
+                forced_fold: false
+            }
+        );
+        assert!(session.selection().is_empty());
     }
 }

@@ -20,7 +20,7 @@ pub fn translate_parts(
         return Some(KeyCommand::Quit);
     }
 
-    match key {
+    match key.to_ascii_lowercase().as_str() {
         "enter" => return Some(KeyCommand::Confirm),
         "space" => return Some(KeyCommand::Space),
         "escape" => return Some(KeyCommand::Cancel),
@@ -37,8 +37,8 @@ pub fn translate_parts(
         "left" => return Some(KeyCommand::Left),
         "right" => return Some(KeyCommand::Right),
         "f1" => return Some(KeyCommand::F1),
-        "f5" => return Some(KeyCommand::F5),
-        "f6" => return Some(KeyCommand::F6),
+        "f2" => return Some(KeyCommand::F2),
+        "f3" => return Some(KeyCommand::F3),
         _ => {}
     }
 
@@ -128,12 +128,20 @@ mod tests {
             Some(KeyCommand::F1)
         );
         assert_eq!(
-            translate_parts("f5", None, false, false),
-            Some(KeyCommand::F5)
+            translate_parts("f2", None, false, false),
+            Some(KeyCommand::F2)
         );
         assert_eq!(
-            translate_parts("f6", None, false, false),
-            Some(KeyCommand::F6)
+            translate_parts("f3", None, false, false),
+            Some(KeyCommand::F3)
+        );
+        assert_eq!(
+            translate_parts("F2", None, false, false),
+            Some(KeyCommand::F2)
+        );
+        assert_eq!(
+            translate_parts("F3", None, false, false),
+            Some(KeyCommand::F3)
         );
         assert_eq!(
             translate_parts("/", Some("?"), false, true),

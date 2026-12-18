@@ -18,12 +18,12 @@
     }
   </style>
   <script>
-    // Keep browser defaults from hijacking F1 (help), F5 (reload), F6 (URL bar), or Tab focus.
+    // Keep browser defaults from hijacking F1 (help), F2, F3 (find next), or Tab focus.
     window.addEventListener("keydown", function (event) {
       if (
         event.key === "F1" ||
-        event.key === "F5" ||
-        event.key === "F6" ||
+        event.key === "F2" ||
+        event.key === "F3" ||
         event.key === "Tab"
       ) {
         event.preventDefault();

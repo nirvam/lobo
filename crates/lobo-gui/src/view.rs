@@ -63,6 +63,7 @@ impl LoboView {
                     return;
                 }
             }
+            cx.stop_propagation();
             cx.notify();
         }
     }
@@ -368,6 +369,9 @@ impl LoboView {
                         FG_NORMAL,
                         "[ok]",
                     ),
+                    SelectionPreview::Fold { description, .. } => {
+                        (format!("> {description}"), FG_ACCENT, "[ok]")
+                    }
                     SelectionPreview::Valid { description, .. } => {
                         (format!("> {description}"), FG_VALID, "[ok]")
                     }
@@ -404,10 +408,19 @@ impl LoboView {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let st = self.session.state();
-        let can_commit = st.round_status() != RoundStatus::InProgress
-            || matches!(self.session.preview(), SelectionPreview::Valid { .. });
         let in_progress = st.round_status() == RoundStatus::InProgress;
-        let can_undo = st.can_undo();
+        let fold_selected = self.session.selection().is_fold_selected();
+        let commit_color = match (in_progress, self.session.preview()) {
+            (false, _) | (true, SelectionPreview::Valid { .. }) => FG_VALID,
+            (true, SelectionPreview::Fold { .. }) => FG_ACCENT,
+            (true, SelectionPreview::Empty | SelectionPreview::Invalid { .. }) => FG_DIM,
+        };
+        let (fold_label, fold_color) = match (in_progress, fold_selected) {
+            (true, true) => ("[f:fold*]", FG_ACCENT),
+            (true, false) => ("[f:fold]", FG_INVALID),
+            (false, _) => ("[f:fold]", FG_DIM),
+        };
+        let undo_color = if st.can_undo() { FG_ACCENT } else { FG_DIM };
         let cnt_color = if self.session.show_counter() {
             FG_ACCENT
         } else {
@@ -422,7 +435,7 @@ impl LoboView {
             .child(Self::action_btn(
                 "btn-commit",
                 commit_label,
-                if can_commit { FG_VALID } else { FG_DIM },
+                commit_color,
                 cx,
                 |this| {
                     let mut thread_rng = rng();
@@ -431,15 +444,15 @@ impl LoboView {
             ))
             .child(Self::action_btn(
                 "btn-fold",
-                "[f:fold]",
-                if in_progress { FG_INVALID } else { FG_DIM },
+                fold_label,
+                fold_color,
                 cx,
-                |this| this.session.fold(),
+                |this| this.session.toggle_fold(),
             ))
             .child(Self::action_btn(
                 "btn-undo",
                 "[u:undo]",
-                if can_undo { FG_ACCENT } else { FG_DIM },
+                undo_color,
                 cx,
                 |this| this.session.undo(),
             ))
@@ -454,14 +467,14 @@ impl LoboView {
             ))
             .child(Self::action_btn(
                 "btn-save",
-                "[F5:save]",
+                "[F2:save]",
                 FG_DIM,
                 cx,
                 |this| this.session.quick_save(),
             ))
             .child(Self::action_btn(
                 "btn-load",
-                "[F6:load]",
+                "[F3:load]",
                 FG_DIM,
                 cx,
                 |this| this.session.quick_restore(),
@@ -600,7 +613,7 @@ impl LoboView {
             .pt_1()
             .text_xs()
             .text_color(rgb(FG_DIM))
-            .child("[F1] new  [F5] save  [F6] load  [q-r] hand  [1-9] wolf  [Enter] ok  [f] fold  [u] undo  [c] cnt  [l] stats  [?]  [Q]")
+            .child("[F1] new  [F2] save  [F3] load  [q-r] hand  [1-9] wolf  [Enter] ok  [f] fold  [u] undo  [c] cnt  [l] stats  [?]  [Q]")
     }
 
     fn render_overlay(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -826,7 +839,7 @@ impl LoboView {
             "",
             "CONTROLS:",
             "  F1        new game (difficulty, target score, deterministic seed)",
-            "  F5 / F6   quick save / quick restore (single slot, instant)",
+            "  F2 / F3   quick save / quick restore (single slot, instant)",
             "  q,w,e,r   toggle HAND cards      1-9,0,a-m  toggle WOLF cards",
             "  Enter/Spc commit / next round    Esc/Bksp   clear selection",
             "  f fold    u undo (in-round)      c counter  l stats  Q quit",

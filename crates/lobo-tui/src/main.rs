@@ -29,8 +29,8 @@ pub fn translate_key_event(key: KeyEvent) -> Option<KeyCommand> {
         KeyCode::Left => Some(KeyCommand::Left),
         KeyCode::Right => Some(KeyCommand::Right),
         KeyCode::F(1) => Some(KeyCommand::F1),
-        KeyCode::F(5) => Some(KeyCommand::F5),
-        KeyCode::F(6) => Some(KeyCommand::F6),
+        KeyCode::F(2) => Some(KeyCommand::F2),
+        KeyCode::F(3) => Some(KeyCommand::F3),
         KeyCode::Char(ch) => Some(KeyCommand::Char(ch)),
         _ => None,
     }
@@ -105,12 +105,12 @@ mod tests {
             Some(KeyCommand::F1)
         );
         assert_eq!(
-            translate_key_event(press(KeyCode::F(5), KeyModifiers::NONE)),
-            Some(KeyCommand::F5)
+            translate_key_event(press(KeyCode::F(2), KeyModifiers::NONE)),
+            Some(KeyCommand::F2)
         );
         assert_eq!(
-            translate_key_event(press(KeyCode::F(6), KeyModifiers::NONE)),
-            Some(KeyCommand::F6)
+            translate_key_event(press(KeyCode::F(3), KeyModifiers::NONE)),
+            Some(KeyCommand::F3)
         );
         assert_eq!(
             translate_key_event(press(KeyCode::Tab, KeyModifiers::NONE)),

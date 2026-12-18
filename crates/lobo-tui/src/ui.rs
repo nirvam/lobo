@@ -318,6 +318,11 @@ fn render_preview(frame: &mut Frame<'_>, area: Rect, session: &GameSession) {
                         NORMAL,
                     ),
                 ]),
+                SelectionPreview::Fold { description, .. } => Line::from(vec![
+                    Span::styled(" > ", ACCENT),
+                    Span::styled(description, ACCENT.add_modifier(Modifier::BOLD)),
+                    Span::styled("   [Enter/Space: confirm | Esc: cancel]", DIM),
+                ]),
                 SelectionPreview::Valid { description, .. } => Line::from(vec![
                     Span::styled(" > ", VALID),
                     Span::styled(description, VALID.add_modifier(Modifier::BOLD)),
@@ -412,6 +417,11 @@ fn render_round_ledger(frame: &mut Frame<'_>, area: Rect, session: &GameSession)
 }
 
 fn render_footer(frame: &mut Frame<'_>, area: Rect, session: &GameSession) {
+    let fold_tag = if session.selection().is_fold_selected() {
+        "[f] fold*"
+    } else {
+        "[f] fold"
+    };
     let undo_tag = if session.state().can_undo() {
         "[u] undo"
     } else {
@@ -423,7 +433,7 @@ fn render_footer(frame: &mut Frame<'_>, area: Rect, session: &GameSession) {
         "[c] cnt"
     };
     let text = format!(
-        "[F1] new  [F5] save  [F6] load  [q-r] hand  [1-9] wolf  [f] fold  {undo_tag}  {cnt_tag}  [l] stats  [?]  [Q]"
+        "[F1] new  [F2] save  [F3] load  [q-r] hand  [1-9] wolf  {fold_tag}  {undo_tag}  {cnt_tag}  [l] stats  [?]  [Q]"
     );
     frame.render_widget(Paragraph::new(Line::styled(text, DIM)), area);
 }
@@ -608,7 +618,7 @@ fn render_help_overlay(frame: &mut Frame<'_>, area: Rect) {
             NORMAL,
         ),
         Line::styled(
-            "  F5 / F6   quick save / quick restore (single slot, instant)",
+            "  F2 / F3   quick save / quick restore (single slot, instant)",
             NORMAL,
         ),
         Line::styled(
@@ -795,7 +805,7 @@ mod tests {
         let mut rng = StdRng::seed_from_u64(2);
         let mut session = GameSession::new(&mut rng, Box::new(MemoryStorage::default()));
 
-        session.handle_key(KeyCommand::F5, &mut rng);
+        session.handle_key(KeyCommand::F2, &mut rng);
         let saved_screen = render_to_string(&session);
         assert!(saved_screen.contains("quicksaved"));
 
