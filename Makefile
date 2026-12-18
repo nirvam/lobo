@@ -1,4 +1,4 @@
-.PHONY: all check check-web test lint lint-web fmt fmt-check build build-tui build-gui build-web run-tui run-gui serve-web clean
+.PHONY: all check check-web test lint lint-web fmt fmt-check build build-tui build-gui build-web run-tui run-gui serve-web licenses clean
 
 all: fmt-check lint test
 
@@ -43,6 +43,9 @@ run-gui:
 
 serve-web:
 	cd crates/lobo-gui && trunk serve
+
+licenses:
+	cargo about generate --workspace --offline about.hbs -o THIRD_PARTY_LICENSES.html
 
 clean:
 	cargo clean

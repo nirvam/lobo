@@ -1,6 +1,6 @@
 # lobo
 
-A minimalist, DCSS-inspired ASCII implementation of **Lobo** (designed by James Ernest, Postas deck), featuring a shared Rust rule engine (`lobo-core`), a `ratatui` TUI (`lobo-tui`), and a `gpui` GUI (`lobo-gui`).
+A minimalist, DCSS-inspired ASCII implementation of **Lobo** (designed by James Ernest for the **Vines** deck, formerly known as Postas), featuring a shared Rust rule engine (`lobo-core`), a `ratatui` TUI (`lobo-tui`), and a `gpui` GUI (`lobo-gui`).
 
 ## Workspace Layout
 
@@ -50,11 +50,13 @@ make run-gui    # Launch the native gpui GUI
 make build      # Build native release binaries
 make build-web  # Build static WebAssembly bundle into crates/lobo-gui/dist/
 make serve-web  # Serve Web UI locally at http://127.0.0.1:8080
+make licenses   # Regenerate THIRD_PARTY_LICENSES.html via cargo-about
 ```
 
 ## Credits & License
 
-- **Game Design**: *Lobo* (Postas deck) was designed by James Ernest. This project is an unofficial, independent open-source implementation and is not affiliated with or endorsed by the designer.
+- **Game Design & Official Rules**: *Lobo* was designed by James Ernest for the **Vines** deck (formerly known as the Postas deck) from **Crab Fragment Labs**. You can read the official PDF rules for Lobo and explore other Vines games on the [official Vines homepage](https://crabfragmentlabs.com/vines). If you enjoy the game, please support the original creators by picking up a physical Vines deck or supporting Crab Fragment Labs. This project is an unofficial, independent open-source implementation and is not affiliated with or endorsed by James Ernest or Crab Fragment Labs.
 - **Source Code**: Licensed under the [MIT License](LICENSE).
 - **Bundled Fonts**: `crates/lobo-gui/assets/fonts/JetBrainsMonoNL-*.ttf` are distributed under the [SIL Open Font License 1.1](crates/lobo-gui/assets/fonts/OFL.txt).
+- **Third-Party Crates**: Attribution and license texts for all Rust dependencies are listed in [THIRD_PARTY_LICENSES.html](THIRD_PARTY_LICENSES.html) (generated with `cargo-about`).
 
