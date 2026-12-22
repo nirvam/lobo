@@ -50,6 +50,7 @@ fn build_window_options(cx: &App) -> WindowOptions {
             title: Some("lobo :: postas-50".into()),
             ..Default::default()
         }),
+        app_id: Some("lobo-gui".to_string()),
         ..Default::default()
     }
 }

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Lobo
+GenericName=Card Game
+Comment=Minimalist ASCII implementation of the Lobo card game
+Exec=lobo-gui
+TryExec=lobo-gui
+Icon=lobo-gui
+Terminal=false
+Categories=Game;CardGame;
+Keywords=card;game;vines;postas;ascii;
+StartupWMClass=lobo-gui

@@ -1,0 +1,62 @@
+# Maintainer: Marvin Zhang <marvin.beeblebrox@gmail.com>
+
+pkgname=lobo
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Minimalist ASCII implementation of the Lobo card game (TUI and GUI)'
+arch=('x86_64')
+url='https://github.com/nirvam/lobo'
+license=('MIT')
+depends=(
+  'glibc'
+  'hicolor-icon-theme'
+  'libgcc'
+  'libxcb'
+  'libxkbcommon'
+  'libxkbcommon-x11'
+  'vulkan-icd-loader'
+  'wayland'
+)
+makedepends=(
+  'cargo'
+  'fontconfig'
+  'freetype2'
+  'git'
+  'pkgconf'
+)
+optdepends=(
+  'libglvnd: EGL fallback renderer for lobo-gui'
+  'vulkan-driver: hardware-accelerated rendering for lobo-gui'
+)
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --workspace
+}
+
+check() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "$pkgname"
+  install -Dm755 "target/release/lobo-tui" "$pkgdir/usr/bin/lobo-tui"
+  install -Dm755 "target/release/lobo-gui" "$pkgdir/usr/bin/lobo-gui"
+  install -Dm644 "packaging/lobo-gui.desktop" "$pkgdir/usr/share/applications/lobo-gui.desktop"
+  install -Dm644 "crates/lobo-gui/assets/lobo-gui.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/lobo-gui.svg"
+  install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
