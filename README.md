@@ -2,6 +2,8 @@
 
 A minimalist, DCSS-inspired ASCII implementation of **Lobo** (designed by James Ernest for the **Vines** deck, formerly known as Postas), featuring a shared Rust rule engine (`lobo-core`), a `ratatui` TUI (`lobo-tui`), and a `gpui` GUI (`lobo-gui`).
 
+**Play online:** [nirvam42.itch.io/lobo](https://nirvam42.itch.io/lobo)
+
 ## Workspace Layout
 
 - `crates/lobo-core`: Pure rule engine, Postas deck with 5 cosmetic ASCII suits (`@ # $ % &`), difficulty levels (`easy` A–8, `normal` A–9, `hard` A–10), deterministic seeded RNG, auto-inferred move validation, in-round undo, shared input/form controller, and abstract storage backend (`FileStorage` for XDG JSON ledger + single-slot quick save).
